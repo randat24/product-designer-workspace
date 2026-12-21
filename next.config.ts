@@ -23,10 +23,14 @@ const config: NextConfig = {
   // in a parent directory makes Next.js pick that directory as the root for file tracing.
   outputFileTracingRoot: __dirname,
   // Fonts read from disk: the Open Graph image route and the project brief PDF (client copy and workspace).
+  // The brief also needs pdfkit's built-in font metrics: pdfkit (a Next.js server-external package, used by
+  // @react-pdf/renderer) opens Helvetica as its default font on every new document and loads it lazily through
+  // its package `imports` (`#standard-fonts/*`), which file tracing does not follow. Without these files every
+  // brief failed on Vercel with "Cannot find module …/pdfkit/js/standard-fonts/Helvetica.cjs".
   outputFileTracingIncludes: {
     "/og": ["./src/site/og/fonts/**"],
-    "/api/project-request/**": ["./src/domains/requests/pdf/fonts/**"],
-    "/w/**": ["./src/domains/requests/pdf/fonts/**"],
+    "/api/project-request/**": ["./src/domains/requests/pdf/fonts/**", "./node_modules/pdfkit/js/standard-fonts/**"],
+    "/w/**": ["./src/domains/requests/pdf/fonts/**", "./node_modules/pdfkit/js/standard-fonts/**"],
   },
   // globalNotFound: one 404 page (app/global-not-found.tsx) for the several root layouts.
   // 4 MB: a project backup restored from its JSON file (Vercel accepts up to 4.5 MB per request).
